@@ -45,14 +45,6 @@
   margin-top: 0;
 }
 
-.tooltip.opacity-match-tooltip-nowrap {
-  max-width: none;
-}
-
-.tooltip.opacity-match-tooltip-nowrap .tooltip__label {
-  white-space: nowrap;
-}
-
 .opacity-match-result-field {
   display: flex;
   flex-direction: column;

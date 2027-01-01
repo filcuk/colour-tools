@@ -46,7 +46,7 @@ test("resolveSelection includes agent files by default and respects -skill exclu
   assert.ok(all.skills.includes("_shared"));
   assert.ok(all.agentFiles.includes(".cursor/skills/init-app/SKILL.md"));
   assert.ok(all.agentFiles.includes(".cursor/skills/_shared/invariants.md"));
-  assert.ok(all.agentFiles.includes(".cursor/rules/icons.mdc"));
+  assert.ok(all.agentFiles.includes(".claude/rules/icons.md"));
 
   const excluded = resolveSelection(
     {
@@ -274,7 +274,7 @@ test("sync --from self into a temp root with dialog-only lock", async () => {
       fs.existsSync(path.join(temp, ".cursor", "skills", "release-framework", "SKILL.md")),
       false
     );
-    assert.ok(fs.existsSync(path.join(temp, ".cursor", "rules", "icons.mdc")));
+    assert.ok(fs.existsSync(path.join(temp, ".claude", "rules", "icons.md")));
 
     const expectedTemplateVersion = readFrameworkVersion();
     const version = fs.readFileSync(path.join(temp, "app", "version.js"), "utf8");

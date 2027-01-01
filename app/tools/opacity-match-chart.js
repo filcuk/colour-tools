@@ -49,21 +49,23 @@ export function buildChannelChartDefinition(base, target, blended) {
         inset: 0.12,
       }),
     ],
-    x: {
-      scale: CHANNEL_VALUE_SCALE,
-      nice: false,
-      grid: true,
-      axis: {
-        label: "Value",
-        ticks: { values: [...CHANNEL_VALUE_TICKS] },
-        tickLabels: { fontSize: TICK_FONT_SIZE },
+    scales: {
+      x: {
+        scale: CHANNEL_VALUE_SCALE,
+        nice: false,
+        grid: true,
+        axis: {
+          label: "Value",
+          ticks: { values: [...CHANNEL_VALUE_TICKS] },
+          tickLabels: { fontSize: TICK_FONT_SIZE },
+        },
       },
-    },
-    y: {
-      scale: () => scaleBand().padding(0.35),
-      axis: {
-        label: "Channel",
-        tickLabels: { fontSize: TICK_FONT_SIZE },
+      y: {
+        scale: () => scaleBand().padding(0.35),
+        axis: {
+          label: "Channel",
+          tickLabels: { fontSize: TICK_FONT_SIZE },
+        },
       },
     },
     tooltip,
