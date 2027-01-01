@@ -119,6 +119,36 @@ export function resolveListGridConfig(containerEl, { gridMin, gridCols } = {}) {
 /** @deprecated Alias for {@link resolveListGridConfig}. */
 export const resolveDropdownGridConfig = resolveListGridConfig;
 
+/**
+ * Resolve fixed popup positioning for a dropdown (or similar) host.
+ *
+ * Markup: `data-dropdown-fixed` / `data-dropdown-fixed="true"` enables;
+ * `data-dropdown-fixed="false"` keeps absolute positioning.
+ * `data-dropdown-fixed-align="end"` right-aligns to the toggle when fixed.
+ * JS `fixed` / `fixedAlign` override markup when provided.
+ *
+ * @param {HTMLElement | null | undefined} containerEl
+ * @param {{ fixed?: boolean; fixedAlign?: "start" | "end" }} [options]
+ * @returns {{ fixed: boolean; fixedAlign: "start" | "end" }}
+ */
+export function resolvePopupFixedOptions(containerEl, { fixed, fixedAlign } = {}) {
+  let useFixed = false;
+  if (typeof fixed === "boolean") {
+    useFixed = fixed;
+  } else if (containerEl?.dataset.dropdownFixed !== undefined) {
+    useFixed = containerEl.dataset.dropdownFixed !== "false";
+  }
+
+  let align = "start";
+  if (fixedAlign === "start" || fixedAlign === "end") {
+    align = fixedAlign;
+  } else if (containerEl?.dataset.dropdownFixedAlign === "end") {
+    align = "end";
+  }
+
+  return { fixed: useFixed, fixedAlign: align };
+}
+
 function countListGridItems(listEl, itemSelector) {
   return [...listEl.querySelectorAll(itemSelector)].filter((item) => {
     if (item.disabled) return false;
@@ -170,14 +200,6 @@ export function isFullSpanGridRow(li) {
   );
 }
 
-function isSelectableGridRow(li, itemSelector) {
-  if (li.hidden || li.classList.contains("hidden")) return false;
-  if (isFullSpanGridRow(li)) return false;
-  const item = li.querySelector(itemSelector);
-  if (!item || item.disabled) return false;
-  return true;
-}
-
 /**
  * Map selectable items to CSS-grid auto-placement slots, accounting for
  * full-span rows so a short last topic row does not shift later columns.
@@ -202,18 +224,18 @@ export function buildListGridSlots(listEl, itemSelector, cols) {
     if (isFullSpanGridRow(li)) {
       if (col > 0) {
         row += 1;
-        col = 0;
       }
       row += 1;
       col = 0;
       continue;
     }
 
-    if (!isSelectableGridRow(li, itemSelector)) continue;
     const item = li.querySelector(itemSelector);
     if (!item) continue;
-    const index = slots.length;
-    slots.push({ item, index, col, row });
+    // Disabled items are not selectable but still occupy a cell.
+    if (!item.disabled) {
+      slots.push({ item, index: slots.length, col, row });
+    }
     col += 1;
     if (col >= columnCount) {
       col = 0;
@@ -701,6 +723,8 @@ export function menuItemLabel(item) {
  * @param {number} [options.gridCols] Column count in grid mode (overrides markup).
  * @param {boolean} [options.registerPopup=true] Register this menu in the
  *   shared popup registry. Set false for menus nested inside another popup.
+ * @param {(open: boolean) => void} [options.onOpenChange] Called after the menu
+ *   opens or closes (not on `destroy()`).
  */
 export function initPopupMenu({
   containerEl,
@@ -714,6 +738,7 @@ export function initPopupMenu({
   gridMin,
   gridCols,
   registerPopup = true,
+  onOpenChange,
 }) {
   if (!containerEl || !menuEl) return null;
 
@@ -825,6 +850,7 @@ export function initPopupMenu({
     if (restoreFocus && toggleEl?.isConnected) {
       toggleEl.focus();
     }
+    onOpenChange?.(false);
   }
 
   function syncMenuGrid() {
@@ -842,6 +868,7 @@ export function initPopupMenu({
     toggleEl?.setAttribute("aria-expanded", "true");
     positionFixedMenu();
     focusFirstItem();
+    onOpenChange?.(true);
   }
 
   function toggleMenu() {
@@ -875,6 +902,7 @@ export function initPopupMenu({
   function onMenuClick(e) {
     const item = e.target.closest(itemSelector);
     if (!item) return;
+    if (item.disabled || item.getAttribute("aria-disabled") === "true") return;
 
     if (item instanceof HTMLAnchorElement) {
       // Modified clicks: let the browser open a new tab; only close the menu.
@@ -898,7 +926,7 @@ export function initPopupMenu({
     if (!items.length) return;
 
     const currentIndex = items.indexOf(document.activeElement);
-    let nextIndex = currentIndex;
+    let nextIndex;
 
     const gridMode = menuEl.classList.contains("dropdown-menu--grid");
     const gridCols = gridMode ? getDropdownGridColumns(menuEl) : 0;

@@ -22,7 +22,8 @@
  * data-segmented-control-disabled — disable the whole control
  *
  * Default height matches `.btn` (`--control-height`). Add `.segmented-control--slim`
- * for the compact size.
+ * for the compact size. Add `.segmented-control--muted` for the light-selection
+ * (flush track) variant — standard accent hover border and exit animation.
  */
 
 import { parseBooleanAttr, setHidden } from "../utils/dom.js";
@@ -176,7 +177,7 @@ export function initSegmentedControl(
     const current = getItemIndex(items, document.activeElement);
     if (current === -1) return;
 
-    let next = current;
+    let next;
 
     if (e.key === "ArrowRight" || e.key === "ArrowDown") {
       next = (current + 1) % items.length;
